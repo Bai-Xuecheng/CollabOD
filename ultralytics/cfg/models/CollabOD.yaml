@@ -1,14 +1,16 @@
-# Ultralytics YOLO 🚀, AGPL-3.0 license
-# RT-DETR-l object detection model with P3-P5 outputs. For details see https://docs.ultralytics.com/models/rtdetr
+# CollabOD M-scale object detection model with P2-P5 outputs.
+# The dataset configuration overrides nc during training and validation.
 
 # Parameters
-nc: 80 # number of classes
-scales: # model compound scaling constants, i.e. 'model=yolo11n.yaml' will call yolo11.yaml with scale 'n'
+nc: 80 # default number of classes, overridden by the dataset YAML
+scale: m # the paper reports the M-scale model
+scales: # model compound scaling constants
   # [depth, width, max_channels]
-  n: [0.50, 0.25, 1024]
-  # m: [0.50, 1.00, 512] # summary: 409 layers, 20114688 parameters, 20114672 gradients, 68.5 GFLOPs
+  # Keep only the paper configuration here. Ultralytics selects the first
+  # entry when the custom YAML filename has no n/s/m/l/x suffix.
+  m: [0.50, 1.00, 512]
   
-# YOLO11n backbone
+# Three-stage collaborative backbone
 backbone:
   - [-1, 1, DPF_Stem, [16, 32]]  # 0-P2/4
 
@@ -43,7 +45,7 @@ backbone:
   - [-1, 1, C2PSA, [1024]] # 21-P5/32
 
 
-# YOLOv8.0n head
+# PAN neck and four-level P2-P5 prediction head
 head:
   - [-1, 1, nn.Upsample, [None, 2, "nearest"]] # 22
   - [[-1, 14], 1, Concat, [1]] # cat backbone P4
@@ -69,4 +71,4 @@ head:
   - [[-1, 21], 1, Concat, [1]] # cat head P5
   - [-1, 2, C3k2, [1024, True]] # 39 (P5/32-large)
 
-  - [[30, 33, 36, 39], 1, UDA_Head, [nc, 256]] # Detect(P3, P4, P5)
+  - [[30, 33, 36, 39], 1, UDA_Head, [nc, 448]] # Detect(P2, P3, P4, P5)

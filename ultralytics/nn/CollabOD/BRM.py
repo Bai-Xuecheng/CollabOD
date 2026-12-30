@@ -20,9 +20,6 @@ class BRM(nn.Module):
         self.conv_final = Conv(ouc, ouc, 1)
         
     def forward(self, x):
-        self._clamp_abs(self.x1_param.data, 1.0)
-        self._clamp_abs(self.x2_param.data, 1.0)
-        
         x1, x2 = x
         x1, x2 = self.conv_align1(x1), self.conv_align2(x2)
         x_concat = self.sigmoid(self.conv_concat(torch.cat([x1, x2], dim=1)))
@@ -30,10 +27,3 @@ class BRM(nn.Module):
         x1, x2 = x1 * x1_weight, x2 * x2_weight
         
         return self.conv_final(x1 * self.x1_param + x2 * self.x2_param)
-
-    def _clamp_abs(self, data, value):
-        with torch.no_grad():
-            sign=data.sign()
-            data.abs_().clamp_(value)
-            data*=sign
-    

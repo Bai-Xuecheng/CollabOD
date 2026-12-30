@@ -1,0 +1,3 @@
+CollabOD coordinates structure- and detail-oriented paths for UAV detection.
+BRM calibrates paired feature responses before stage-wise aggregation.
+CollabOD gains 6.0 AP50 points with 28.3% fewer FLOPs on VisDrone.
